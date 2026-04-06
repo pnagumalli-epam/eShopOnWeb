@@ -13,7 +13,7 @@ param managedIdentity bool = !empty(keyVaultName)
   'dotnet', 'dotnetcore', 'dotnet-isolated', 'node', 'python', 'java', 'powershell', 'custom'
 ])
 param runtimeName string
-param runtimeNameAndVersion string = '${runtimeName}|${runtimeVersion}'
+param runtimeNameAndVersion string = '${toUpper(runtimeName)}|${runtimeVersion}'
 param runtimeVersion string
 
 // Microsoft.Web/sites Properties
@@ -25,7 +25,8 @@ param alwaysOn bool = true
 param appCommandLine string = ''
 param appSettings object = {}
 param clientAffinityEnabled bool = false
-param enableOryxBuild bool = contains(kind, 'linux')
+param enableOryxBuild bool = false
+param startupCommand string = ''
 param functionAppScaleLimit int = -1
 param linuxFxVersion string = runtimeNameAndVersion
 param minimumElasticInstanceCount int = -1
@@ -47,7 +48,7 @@ resource appService 'Microsoft.Web/sites@2022-03-01' = {
       alwaysOn: alwaysOn
       ftpsState: ftpsState
       minTlsVersion: '1.2'
-      appCommandLine: appCommandLine
+      appCommandLine: !empty(startupCommand) ? startupCommand : appCommandLine
       numberOfWorkers: numberOfWorkers != -1 ? numberOfWorkers : null
       minimumElasticInstanceCount: minimumElasticInstanceCount != -1 ? minimumElasticInstanceCount : null
       use32BitWorkerProcess: use32BitWorkerProcess
